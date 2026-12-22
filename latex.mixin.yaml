@@ -1,0 +1,57 @@
+# In <schema_id>.custom.yaml, include one preset under patch.
+# Preserve the host's speller, punctuation, switches and existing translators.
+
+# Match unfinished commands at the end of the composition. Only consume
+# digits after ^ or _, leaving other numbers available for candidate selection.
+pattern: '\\([A-Za-z]*|[_^]([A-Za-z]*|[0-9+=()-])|->?|<-?|\[{1,2}|\]{1,2}|\({1,2}|\){1,2})$'
+
+# Seven Unicode names end in a digit. Keep number selection elsewhere.
+unicode_pattern: '\\([A-Za-z]*|[_^]([A-Za-z]*|[0-9+=()-])|->?|<-?|\[{1,2}|\]{1,2}|\({1,2}|\){1,2}|dieface[1-6]|variationselector1)$'
+
+translator:
+  tag: latex_input
+  dictionary: latex
+  enable_sentence: false
+  enable_completion: true
+  enable_user_dict: false
+
+# Keep the /+ lists in each preset. Inheriting them through another preset
+# can apply the append to the patch itself before Rime loads the host schema.
+patch:
+  schema/dependencies/+: [latex]
+  engine/translators/+:
+    - table_translator@latex_input
+  recognizer/patterns/latex_input:
+    __include: pattern
+  latex_input:
+    __include: translator
+
+with_unicode_names:
+  schema/dependencies/+: [latex, latex_unicode_names]
+  engine/translators/+:
+    - table_translator@latex_input
+    - table_translator@latex_unicode_names
+  recognizer/patterns/latex_input:
+    __include: unicode_pattern
+  latex_input:
+    __include: translator
+  latex_unicode_names:
+    __include: translator
+    dictionary: latex.unicode_names
+
+with_all:
+  schema/dependencies/+: [latex, latex_unicode_names, latex_unicode_names_conflicts]
+  engine/translators/+:
+    - table_translator@latex_input
+    - table_translator@latex_unicode_names
+    - table_translator@latex_unicode_names_conflicts
+  recognizer/patterns/latex_input:
+    __include: unicode_pattern
+  latex_input:
+    __include: translator
+  latex_unicode_names:
+    __include: translator
+    dictionary: latex.unicode_names
+  latex_unicode_names_conflicts:
+    __include: translator
+    dictionary: latex.unicode_names_conflicts
