@@ -1,3 +1,3 @@
 #!/bin/sh
-./detect_duplicate.py
-./dict_valid.py
+set -eu
+exec python3 -B "$(dirname "$0")/generate.py" --check "$@"

@@ -1,0 +1,8 @@
+# Build the optional dictionary as a dependency of latex.
+schema:
+  schema_id: latex_unicode_names_conflicts
+  name: Conflicting Unicode Math Names
+  version: "1.0"
+
+translator:
+  dictionary: latex.unicode_names_conflicts

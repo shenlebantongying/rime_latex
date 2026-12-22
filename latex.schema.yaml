@@ -4,7 +4,12 @@
 schema:
   schema_id: latex
   name: Latex Math Symbols
-  version: "1.1"
+  version: "1.2"
+  # Optional dictionaries: uncomment dependencies, the desired item(s)
+  # and the matching table_translator line(s) below, then redeploy.
+#  dependencies:
+#    - latex_unicode_names
+#    - latex_unicode_names_conflicts
   author:
     - slbtty <shenlebantongying@gmail.com>
     - mark <mark@mkmark.net>
@@ -15,8 +20,8 @@ schema:
 
 engine:
   processors:
-    - key_binder  # enable key_binder
-    - speller  # to enable alphabet & initials below.
+    - speller  # Read '-' and '=' in commands before the default paging bindings.
+    - key_binder
     - selector
     - navigator
     - express_editor
@@ -25,6 +30,8 @@ engine:
     - fallback_segmentor
   translators:
     - table_translator
+#    - table_translator@unicode_names
+#    - table_translator@unicode_names_conflicts
 
 key_binder:
   import_preset: default
@@ -37,5 +44,17 @@ speller:
 
 translator:
   dictionary: latex
+  enable_sentence: false
+  enable_user_dict: false
+
+# These settings are dormant until the corresponding translator is enabled.
+unicode_names:
+  dictionary: latex.unicode_names
+  enable_sentence: false
+  enable_user_dict: false
+
+# Adds alternative candidates for \breve, \reversesolidus, \sun and \tilde.
+unicode_names_conflicts:
+  dictionary: latex.unicode_names_conflicts
   enable_sentence: false
   enable_user_dict: false
