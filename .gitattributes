@@ -1,0 +1,2 @@
+# The output of \space is a literal space before the TSV delimiter.
+latex.unicode_names.dict.yaml whitespace=-space-before-tab
