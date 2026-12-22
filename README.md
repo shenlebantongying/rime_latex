@@ -18,49 +18,57 @@ Add those lines to `default.custom.yaml`
 
 ## Use with other schemas
 
-For instance, to use with 朙月拼音（简化字）, in `luna_pinyin.custom.yaml` (`luna_pinyin_simp.custom.yaml`)
+Type `\lambda` and press Space to enter λ without switching away from your usual input method. This requires a Rime schema with `recognizer` and `matcher`, such as Luna Pinyin or the [Wugniu schemas](https://ngli.github.io/index.html).
+
+Copy `latex.dict.yaml`, `latex.schema.yaml` and [`latex.mixin.yaml`](latex.mixin.yaml) into your Rime user directory. The mixin declares the dependency, so you can leave your schema list unchanged.
+
+Open the host's `<schema_id>.custom.yaml`, for example `luna_pinyin.custom.yaml` or `wugniu_zaonhe.custom.yaml`. For a new file, use the two lines below. For an existing file, add just the indented line under the existing `patch:`, before any final `...`.
 
 ```yaml
 patch:
-# type '\' will pull in English punctuation, so need to switch to Chinese punctuation
-  switches/+:
-    - name: ascii_punct # 
-      states: [ ¥, $ ]
-      reset: 0
-# make '\' go into the candidate box
-  speller/alphabet: zyxwvutsrqponmlkjihgfedcba\\
-# or customize punctuator to make '\' go into the candidate box like below(please uncomment yourself)
-#  punctuator/half_shape:
-#    "\\": ["\\"]
-#  punctuator/full_shape:
-#    "\\": ["、", "＼"]
-
-  engine/+:
-    translators/+:
-      - table_translator@latex_input
-
-# meaning of the regex: ^ (start of line), \\(the starting \), .+(any char 1 or more time), $(end)
-# first '\\' is recognized as a symbol(half_shape or full_shape). double '\\' make it to be recognized as a pattern
-# translator's prefix will consume one '\\'. so user only type once '\' key, only recognize uppercase and lowercase letters, so you can use the number keys to select words.
-  "recognizer/patterns/latex_input": "^\\\\[a-zA-Z^_]+$"
-  schema/dependencies/+:
-    - latex
-  latex_input:
-    tag: latex_input
-    dictionary: latex
-    prefix: "\\"
-    enable_sentence: false
-    enable_completion: true # enable autocomplete
-    enable_user_dict: true # enable word frequency,  use with user_dict
-    user_dict: custom_latex_user # generate a file name custom_latex_user.txt
-    db_class: tabledb
-    tips: "[LaTeX]"
+  __include: latex.mixin:/patch
 ```
 
-Note: due to the complexity of mixing rime schemas, you may need extra efforts to mix RIME_LaTeX with arbitrary other schema.
+Redeploy Rime. In Chinese mode, try `\to1` (→), `\^2` (²) or `\[[` (⟦). You can also type a command after uncommitted Chinese input. Pressing Space then commits the current Chinese candidate and the symbol together.
 
-rime schema's reference: <https://github.com/LEOYoon-Tsaw/Rime_collections/blob/master/Rime_description.md>
+### Existing customizations
 
+For [rimerc](https://github.com/Bambooin/rimerc/blob/a839ba006d0d482b9834e7af7928e95701db1675/luna_pinyin/luna_pinyin.custom.yaml), keep the fuzzy spelling rules and extended dictionary in the same patch. Luna Pinyin Simplified inherits this setting.
+
+```yaml
+patch:
+  __include: latex.mixin:/patch
+  # Keep your existing speller/algebra block here.
+  translator/dictionary: luna_pinyin.extended
+...
+```
+
+Remove the old inline LaTeX configuration before enabling the mixin. If your patch already has an `__include` or edits the translator or dependency lists, merge the relevant entries manually. Repeated keys or conflicting list patches can replace host settings.
+
+For the default preset, append `latex` to `schema/dependencies/+` and `table_translator@latex_input` to `engine/translators/+`, then add these two references under `patch:` in place of the preset include.
+
+```yaml
+  recognizer/patterns/latex_input:
+    __include: latex.mixin:/pattern
+  latex_input:
+    __include: latex.mixin:/translator
+```
+
+If changing the Luna Pinyin dictionary affects Wugniu reverse lookup, follow the [Wugniu reverse lookup instructions](https://ngli.github.io/使用/反查.html#修改反查词典). For other customizations, see the [Rime schema reference](https://github.com/LEOYoon-Tsaw/Rime_collections/blob/master/Rime_description.md).
+
+### Optional Unicode names in a host schema
+
+Choose one include per host. The last two presets require the matching [Unicode dictionary files](https://github.com/Iey4iej3/rime_latex/tree/8442fefc36e4b13d1f54940b18fa4b4c28b6ee4b). Use the main dictionary and schema from that same revision to keep the mappings consistent.
+
+| Include value | Additional files | Example |
+|---|---|---|
+| `latex.mixin:/patch` | None | `\lambda` → λ |
+| `latex.mixin:/with_unicode_names` | `latex.unicode_names.dict.yaml` and `latex_unicode_names.schema.yaml` | `\rightwardsarrow` gives → |
+| `latex.mixin:/with_all` | Both files above plus `latex.unicode_names_conflicts.dict.yaml` and `latex_unicode_names_conflicts.schema.yaml` | `\sun` offers ☼ and ☉ |
+
+Digits normally select candidates. The recognizer accepts a digit after `\^` or `\_`, and the Unicode presets also accept `\dieface1` through `\dieface6` and `\variationselector1`.
+
+To test deployment of all three presets, run `python3 .scripts/test_mixin.py` with PyYAML, `rime_deployer` and Luna Pinyin installed. Set `RIME_DATA_DIR` if the shared data is outside `/usr/share/rime-data`. The test uses small temporary dictionaries for the optional presets.
 
 ## RIME_LaTeX's extension to tex symbols
 
